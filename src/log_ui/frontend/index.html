@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LLM Agent — Monitor de Logs</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="header">
+    <div>
+      <h1>Monitor de Logs</h1>
+      <p id="status">Conectando...</p>
+    </div>
+    <div class="actions">
+      <button id="pause-btn" class="btn">Pausar</button>
+      <button id="clear-btn" class="btn btn-danger">Limpiar</button>
+    </div>
+  </header>
+
+  <section class="filters">
+    <label>Nivel
+      <select id="filter-level">
+        <option value="">Todos</option>
+        <option>DEBUG</option>
+        <option>INFO</option>
+        <option>WARNING</option>
+        <option>ERROR</option>
+      </select>
+    </label>
+    <label>Categoría
+      <select id="filter-category">
+        <option value="">Todas</option>
+        <option>system</option>
+        <option>api</option>
+        <option>agent</option>
+        <option>llm</option>
+        <option>tool</option>
+        <option>document</option>
+        <option>mcp</option>
+      </select>
+    </label>
+    <label>Búsqueda
+      <input id="filter-text" type="search" placeholder="Filtrar mensajes..." />
+    </label>
+  </section>
+
+  <main id="log-list" class="log-list"></main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

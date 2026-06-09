@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Metricas - LLM Agent</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="panel-sidebar">
+      <div class="brand">
+        <div class="brand-mark">M</div>
+        <div>
+          <h1>Metricas</h1>
+          <p>LLM Agent</p>
+        </div>
+      </div>
+
+      <div class="status-card">
+        <div class="status-dot ok" id="status-dot"></div>
+        <div>
+          <strong id="status-label">Conectado</strong>
+          <small id="last-update">Actualizado: -</small>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="panel-header">Ventana</div>
+        <div class="segmented" id="range-tabs">
+          <button type="button" data-hours="1">1h</button>
+          <button type="button" data-hours="6">6h</button>
+          <button type="button" data-hours="24" class="active">24h</button>
+          <button type="button" data-hours="168">7d</button>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="panel-header">Actualizacion</div>
+        <div class="control-group">
+          <label for="refresh-select">Intervalo</label>
+          <select id="refresh-select">
+            <option value="10">10 segundos</option>
+            <option value="30" selected>30 segundos</option>
+            <option value="60">1 minuto</option>
+            <option value="300">5 minutos</option>
+          </select>
+        </div>
+        <button class="btn" id="refresh-btn" type="button">Actualizar</button>
+      </div>
+
+      <div class="panel-section">
+        <div class="panel-header">Sistema</div>
+        <div class="compact-card">
+          <div class="metric-row"><span>CPU</span><strong id="sys-cpu">-</strong></div>
+          <div class="metric-row"><span>Memoria</span><strong id="sys-memory">-</strong></div>
+          <div class="metric-row"><span>Disco</span><strong id="sys-disk">-</strong></div>
+          <div class="metric-row"><span>Logs</span><strong id="sys-logs">-</strong></div>
+          <div class="metric-row"><span>PDFs</span><strong id="sys-pdfs">-</strong></div>
+        </div>
+      </div>
+
+      <div class="sidebar-links">
+        <a href="http://127.0.0.1:8000" target="_blank" rel="noopener">Abrir chat API</a>
+        <a href="http://127.0.0.1:8001" target="_blank" rel="noopener">Monitor de logs</a>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="page-header">
+        <div>
+          <h2>Panel operativo</h2>
+          <p id="range-label">Ultimas 24 horas</p>
+        </div>
+        <div class="header-actions">
+          <span class="pill" id="health-pill">API activa</span>
+        </div>
+      </header>
+
+      <div id="error-container"></div>
+
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <span>Requests</span>
+          <strong id="total-requests">-</strong>
+          <small id="request-detail">-</small>
+        </div>
+        <div class="kpi-card">
+          <span>Latencia media</span>
+          <strong id="avg-latency">-</strong>
+          <small id="max-latency">max -</small>
+        </div>
+        <div class="kpi-card">
+          <span>Errores</span>
+          <strong id="server-error-rate">-</strong>
+          <small id="client-error-count">4xx -</small>
+        </div>
+        <div class="kpi-card">
+          <span>Agente</span>
+          <strong id="total-iterations">-</strong>
+          <small id="avg-iterations">iter/request -</small>
+        </div>
+        <div class="kpi-card">
+          <span>Tools</span>
+          <strong id="avg-tool-latency">-</strong>
+          <small id="success-rate">exito -</small>
+        </div>
+        <div class="kpi-card">
+          <span>LLM</span>
+          <strong id="avg-llm-latency">-</strong>
+          <small id="llm-summary">sin datos</small>
+        </div>
+      </section>
+
+      <section class="dashboard-grid">
+        <article class="chart-panel wide">
+          <div class="panel-title">
+            <h3>Actividad API</h3>
+            <span>requests, latencia y errores</span>
+          </div>
+          <div class="chart-wrapper tall">
+            <canvas id="traffic-chart"></canvas>
+          </div>
+        </article>
+
+        <article class="chart-panel">
+          <div class="panel-title">
+            <h3>Sistema</h3>
+            <span>CPU, memoria y disco</span>
+          </div>
+          <div class="chart-wrapper">
+            <canvas id="system-chart"></canvas>
+          </div>
+        </article>
+
+        <article class="chart-panel">
+          <div class="panel-title">
+            <h3>Endpoints</h3>
+            <span>volumen por ruta</span>
+          </div>
+          <div class="chart-wrapper">
+            <canvas id="endpoint-chart"></canvas>
+          </div>
+        </article>
+
+        <article class="chart-panel">
+          <div class="panel-title">
+            <h3>Herramientas</h3>
+            <span>uso y latencia</span>
+          </div>
+          <div class="chart-wrapper">
+            <canvas id="tools-chart"></canvas>
+          </div>
+        </article>
+      </section>
+
+      <section class="detail-grid">
+        <article class="list-panel">
+          <h3>Endpoints con mas trafico</h3>
+          <div id="endpoints-summary"><p class="empty-state">Cargando...</p></div>
+        </article>
+
+        <article class="list-panel">
+          <h3>Herramientas principales</h3>
+          <div id="tools-summary"><p class="empty-state">Cargando...</p></div>
+        </article>
+
+        <article class="list-panel">
+          <h3>Eventos de seguridad</h3>
+          <div id="security-events"><p class="empty-state">Cargando...</p></div>
+        </article>
+
+        <article class="list-panel">
+          <h3>PDFs</h3>
+          <div id="pdf-summary"><p class="empty-state">Cargando...</p></div>
+        </article>
+
+        <article class="list-panel wide">
+          <h3>Errores recientes</h3>
+          <div id="recent-errors"><p class="empty-state">Cargando...</p></div>
+        </article>
+
+        <article class="list-panel wide">
+          <h3>Proveedores LLM</h3>
+          <div id="llm-providers"><p class="empty-state">Cargando...</p></div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

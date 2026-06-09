@@ -1,0 +1,12 @@
+{
+  "venvPath": "src/backend",
+  "venv": ".venv",
+  "extraPaths": ["src/backend", "src"],
+  "executionEnvironments": [
+    {
+      "root": "src/backend",
+      "extraPaths": ["src/backend", "src"],
+      "pythonVersion": "3.13"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+src/backend/.venv/
+src/backend/.pytest_tmp/
+src/backend/workspace/
+__pycache__/
+*.pyc
+.env
+*.egg-info/
+dist/
+build/
+logs/back/
+logs/front/*.log*
+data/metrics/*.db*
+.continue/
+.vscode/
+workspace/*
+!workspace/README.txt
